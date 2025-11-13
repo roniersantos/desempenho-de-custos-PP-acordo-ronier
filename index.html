@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Estratégico de Compras | Tramontina</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #00549A;
+            --secondary-blue: #006dc1;
+            --light-blue-bg: #F0F5FA;
+            --white: #FFFFFF;
+            --dark-text: #1D2C39;
+            --light-text: #6c757d;
+            --border-color: #dee2e6;
+            --accent-green: #28a745;
+            --shadow: 0 4px 25px rgba(0, 84, 154, 0.1);
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-blue-bg);
+            color: var(--dark-text);
+            margin: 0;
+            padding: 25px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            padding: 15px 25px;
+            background-color: var(--white);
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+        header .logo {
+            max-height: 60px;
+        }
+        header .title-group {
+            text-align: right;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+        header .main-subtitle {
+            margin: 4px 0 2px;
+            font-size: 1.1rem;
+            color: var(--light-text);
+        }
+        header .period-subtitle {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: var(--light-text);
+        }
+        .section-card {
+            background-color: var(--white);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-top: 0;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary-blue);
+            display: inline-block;
+        }
+        .grid-container {
+            display: grid;
+            gap: 25px;
+        }
+        .grid-2-cols { grid-template-columns: 1fr 1fr; }
+        .grid-3-cols { grid-template-columns: repeat(3, 1fr); }
+        .grid-4-cols { grid-template-columns: repeat(4, 1fr); }
+        .kpi-box {
+            background: #F8F9FA;
+            padding: 25px;
+            border-radius: 10px;
+            border-bottom: 5px solid var(--primary-blue);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .kpi-box:hover {
+            transform: translateY(-5px);
+        }
+        .kpi-box h3 {
+            margin: 0 0 8px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--light-text);
+        }
+        .kpi-box .value {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--dark-text);
+        }
+        .kpi-box.highlight .value { color: var(--accent-green); }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        thead th {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--light-text);
+            background-color: #f8f9fa;
+        }
+        tbody tr:hover {
+            background-color: var(--light-blue-bg);
+        }
+        tbody td {
+            font-weight: 500;
+        }
+        tbody .total-row {
+            font-weight: 700;
+            background-color: #e9ecef;
+            color: var(--dark-text);
+        }
+        footer {
+            text-align: center;
+            padding: 40px 20px 20px 20px;
+            color: var(--light-text);
+            font-size: 0.9em;
+            border-top: 1px solid var(--border-color);
+            margin-top: 30px;
+        }
+        footer .logo {
+            max-height: 50px;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 1200px) {
+            .grid-2-cols { grid-template-columns: 1fr; gap: 40px; }
+        }
+        @media (max-width: 992px) {
+            .grid-3-cols, .grid-4-cols { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            header { flex-direction: column; text-align: center; }
+            header .title-group { text-align: center; margin-top: 15px; }
+            .grid-3-cols, .grid-4-cols { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="https://logospng.org/download/tramontina/logo-tramontina-2048.png" alt="Logo Tramontina" class="logo">
+            <div class="title-group">
+                <h1>Dashboard Estratégico de Compras</h1>
+                <p class="main-subtitle">Análise de Performance: Acordo de Matéria-Prima</p>
+                <p class="period-subtitle">Período: Março de 2024 a Junho de 2025 (16 meses)</p>
+            </div>
+        </header>
+
+        <main>
+            <section class="section-card" id="eletrik">
+                <h2 class="section-title">Case de Sucesso: Unidade Eletrik</h2>
+                <div class="grid-container grid-4-cols">
+                    <div class="kpi-box"><h3>Custo se SPOT</h3><p class="value" id="eletrik-spot">R$ 0</p></div>
+                    <div class="kpi-box"><h3>Custo Real (Acordo)</h3><p class="value" id="eletrik-acordo">R$ 0</p></div>
+                    <div class="kpi-box highlight"><h3>Economia Direta</h3><p class="value" id="eletrik-economia">R$ 0</p></div>
+                    <div class="kpi-box highlight"><h3>Redução de Custo</h3><p class="value" id="eletrik-reducao">0%</p></div>
+                </div>
+            </section>
+
+            <section class="section-card" id="consolidado">
+                <h2 class="section-title">Análise Corporativa Consolidada</h2>
+                <div class="grid-container grid-3-cols" style="margin-bottom: 35px;">
+                    <div class="kpi-box highlight"><h3>Economia Corporativa Total</h3><p class="value" id="total-economia">R$ 0</p></div>
+                    <div class="kpi-box"><h3>Volume Total Negociado</h3><p class="value" id="total-volume">0 t</p></div>
+                    <div class="kpi-box"><h3>Economia Média</h3><p class="value" id="media-economia">R$ 0 / t</p></div>
+                </div>
+
+                <div class="grid-container grid-2-cols">
+                    <div>
+                        <h3 style="text-align: center; font-weight: 500;">Detalhamento por Unidade</h3>
+                        <table id="summaryTable">
+                            <thead>
+                                <tr>
+                                    <th>Unidade de Negócio</th>
+                                    <th>Volume (t)</th>
+                                    <th>Economia (R$)</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                     <div class="chart-container">
+                        <h3 style="text-align: center; font-weight: 500;">Composição da Economia Gerada</h3>
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <img src="https://logospng.org/download/tramontina/logo-tramontina-2048.png" alt="Logo Tramontina" class="logo">
+            <div>Dashboard de Performance de Compras | Gerado em <span id="generationDate"></span></div>
+        </footer>
+    </div>
+
+    <script>
+        const data = {
+            eletrik: { nome: 'Eletrik', spot: 25414580.68, acordo: 19388930.2, volume: 2143, economia: 6025650.48 },
+            unidades: [
+                { nome: 'Cutelaria', economia: 6761523, volume: 3085 },
+                { nome: 'Farroupilha', economia: 586987.5, volume: 221 },
+                { nome: 'Multi', economia: 6653731.36, volume: 2681 },
+                { nome: 'Garibaldi', economia: 1512975, volume: 617 }
+            ]
+        };
+
+        const todasUnidades = [data.eletrik, ...data.unidades];
+
+        const formatBRL = (value) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+        const formatBRLShort = (value) => {
+            if (value >= 1e6) return `R$ ${(value / 1e6).toFixed(2)} mi`;
+            if (value >= 1e3) return `R$ ${(value / 1e3).toFixed(1)} mil`;
+            return formatBRL(value);
+        }
+        const formatNumber = (value) => value.toLocaleString('pt-BR');
+
+        document.getElementById('eletrik-spot').innerText = formatBRLShort(data.eletrik.spot);
+        document.getElementById('eletrik-acordo').innerText = formatBRLShort(data.eletrik.acordo);
+        document.getElementById('eletrik-economia').innerText = formatBRLShort(data.eletrik.economia);
+        const reducaoEletrik = (data.eletrik.economia / data.eletrik.spot) * 100;
+        document.getElementById('eletrik-reducao').innerText = `${reducaoEletrik.toFixed(1)}%`;
+
+        const totalEconomia = todasUnidades.reduce((sum, unit) => sum + unit.economia, 0);
+        const totalVolume = todasUnidades.reduce((sum, unit) => sum + unit.volume, 0);
+        const mediaEconomia = totalEconomia / totalVolume;
+
+        document.getElementById('total-economia').innerText = formatBRLShort(totalEconomia);
+        document.getElementById('total-volume').innerText = `${formatNumber(totalVolume)} t`;
+        document.getElementById('media-economia').innerText = `${formatBRL(mediaEconomia)} / t`;
+
+        const tableBody = document.querySelector('#summaryTable tbody');
+        todasUnidades.forEach(u => {
+            const row = `<tr><td>${u.nome}</td><td>${formatNumber(u.volume)}</td><td>${formatBRL(u.economia)}</td></tr>`;
+            tableBody.innerHTML += row;
+        });
+        const totalRow = `<tr class="total-row"><td><strong>TOTAL</strong></td><td><strong>${formatNumber(totalVolume)}</strong></td><td><strong>${formatBRL(totalEconomia)}</strong></td></tr>`;
+        tableBody.innerHTML += totalRow;
+
+        const doughnutCtx = document.getElementById('doughnutChart').getContext('2d');
+        new Chart(doughnutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: todasUnidades.map(u => u.nome),
+                datasets: [{
+                    data: todasUnidades.map(u => u.economia),
+                    backgroundColor: ['#00549A', '#E74C3C', '#F1C40F', '#2ECC71', '#9B59B6'],
+                    borderColor: 'var(--white)',
+                    borderWidth: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: { callbacks: { label: c => `${c.label}: ${formatBRL(c.raw)}` } },
+                    datalabels: {
+                        formatter: (value, ctx) => {
+                            const sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                            const percentage = (value / sum * 100).toFixed(1) + "%";
+                            return percentage;
+                        },
+                        color: '#fff',
+                        font: { weight: 'bold', size: 14 }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+
+        document.getElementById('generationDate').innerText = new Date().toLocaleDateString('pt-BR');
+    </script>
+</body>
+</html>
